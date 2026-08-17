@@ -42,8 +42,11 @@ Scripts/validate-architectures.sh
 
 The script builds universal, ARM64-only, and Intel-only Release variants. It
 uses `file` and `lipo` to inspect every executable Mach-O in each app, checks
-the architecture-neutral `CustomEXE` shell launcher, and performs a CAB
-extraction smoke test.
+the architecture-neutral `CustomEXE` shell launcher, and performs safe launch
+smoke tests. The launch test initializes AppKit and validates Configure's
+resource bundle without opening its UI or modifying a wrapper. It asserts that
+the ARM64 builds run without Rosetta and that the Intel build runs through
+Rosetta, then performs a CAB extraction smoke test.
 
 For a manual check:
 

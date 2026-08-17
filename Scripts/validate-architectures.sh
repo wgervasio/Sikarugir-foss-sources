@@ -96,6 +96,24 @@ validate_bundle() {
     done < <(find "$app" -type f -perm -111 -print0)
 }
 
+smoke_test_application() {
+    local app="$1"
+    local architecture="$2"
+    local translated="$3"
+    local expected="architecture=$architecture translated=$translated"
+    local actual
+
+    actual="$(arch "-$architecture" "$app/Contents/MacOS/Configure" --architecture-smoke-test)"
+    if [[ "$actual" != "$expected" ]]; then
+        echo "Configure launch smoke test failed." >&2
+        echo "Expected: $expected" >&2
+        echo "Actual:   $actual" >&2
+        exit 1
+    fi
+
+    echo "Configure launch smoke passed: $actual"
+}
+
 assert_architectures "$REPOSITORY_ROOT/Configure/cabextract" arm64 x86_64
 assert_architectures "$REPOSITORY_ROOT/Configure/fntoggle" arm64 x86_64
 
@@ -106,6 +124,9 @@ x86_64_app="$(build_variant x86_64 ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO)"
 validate_bundle "$universal_app" arm64 x86_64
 validate_bundle "$arm64_app" arm64
 validate_bundle "$x86_64_app" x86_64
+smoke_test_application "$universal_app" arm64 no
+smoke_test_application "$arm64_app" arm64 no
+smoke_test_application "$x86_64_app" x86_64 yes
 
 sample_cab="$WORK_DIRECTORY/sample.cab"
 printf '4d5343460000000046000000000000002c000000000000000301010001000000d20400003e00000001000000000000000000000000003246899d200061000000000000000000' |
